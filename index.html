@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forjami Video Live</title>
+<meta name="description" content="Play your recorded video live to YouTube and Facebook. Nothing is saved.">
+<link rel="stylesheet" href="style.css?v=20261231-15">
+</head>
+<body>
+<header>
+  <div class="brand">🎬 Forjami <span>Video Live</span></div>
+  <div class="head-note">Your video, live. Nothing is saved.</div>
+  <div id="liveBadge" class="badge hidden">🔴 LIVE <span id="liveTimer">00:00</span></div>
+</header>
+
+<main>
+  <section class="stage">
+    <div class="aspect-bar"><span>Live format:</span>
+      <button id="fmtLand" class="btn aspect on">▭ Landscape 16:9</button>
+      <button id="fmtVert" class="btn aspect">▯ Vertical 9:16</button>
+    </div>
+    <div class="program-wrap">
+      <canvas id="program" width="1280" height="720"></canvas>
+      <div id="emptyHint" class="empty">
+        <div class="empty-icon">🎬</div>
+        <div>Add your recorded video</div>
+        <button id="emptyAdd" class="btn primary big">➕ Add video</button>
+      </div>
+    </div>
+    <div class="transport">
+      <button id="prevBtn" class="btn" title="Previous">⏮️</button>
+      <button id="playBtn" class="btn primary big">▶️ Play</button>
+      <button id="nextBtn" class="btn" title="Next">⏭️</button>
+      <span id="timeLabel" class="time">00:00 / 00:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <span class="vol-label">🔊</span>
+      <input id="volume" type="range" min="0" max="100" value="90" aria-label="Volume">
+      <button id="loopBtn" class="btn">🔁 Loop: All</button>
+      
+    </div>
+    <div id="nowPlaying" class="now">No video yet</div>
+  </section>
+
+  <aside>
+<nav class="tabbar" aria-label="Sections">
+  <button class="tab on" data-go="live">🔴<span>Live</span></button>
+  <button class="tab" data-go="thumb">🖼️<span>Thumbnail</span></button>
+  <button class="tab" data-go="server">☁️<span>Server</span></button>
+  <button class="tab" data-go="more">⋯<span>More</span></button>
+</nav>
+    <div class="panel live-panel tab-active" data-tab="live">
+      <h2>🔴 Go live</h2>
+      <label class="note" for="liveTitle">✏️ Live title</label>
+      <div class="row"><input id="liveTitle" type="text" maxlength="100" placeholder="Live title (e.g. Podcast Ep. 1 — Guest name)" autocomplete="off" style="flex:1">
+      <button id="copyTitleBtn" class="btn" type="button">📋 Copy</button></div>
+      <div class="row"><textarea id="liveDesc" rows="2" maxlength="5000" placeholder="Description (optional)" style="flex:1"></textarea>
+      <button id="copyDescBtn" class="btn" type="button">📋 Copy</button></div>
+      <p id="titleNote" class="note">Title is set in YouTube Studio / Facebook — a stream key can't set it. Copy it, paste it there before/while live. No title = YouTube uses a default name, viewers click less.</p>
+      <div class="row">
+        <a class="btn" style="flex:1;text-align:center;text-decoration:none" href="https://studio.youtube.com/" target="_blank" rel="noopener">▶️ YouTube Studio</a>
+        <a class="btn" style="flex:1;text-align:center;text-decoration:none" href="https://www.facebook.com/live/producer" target="_blank" rel="noopener">📘 FB Live Producer</a>
+      </div>
+      <div id="destList"></div>
+      <button id="addDestBtn" class="btn" style="width:100%;margin-top:8px">➕ Add destination</button>
+      <p id="destNote" class="note"></p>
+      <div class="row">
+        <label>Quality</label>
+        <select id="liveBitrate">
+          <option value="2500" selected>720p · Good</option>
+          <option value="3500">720p · Better</option>
+          <option value="4500">720p · Best</option>
+        </select>
+        <span id="encNote" class="status">Checking live server…</span>
+      </div>
+      <div class="keep-live">
+        <button id="keepLiveToggle" class="switch" type="button" role="switch" aria-checked="false" aria-label="Keep live when PC is off"><span class="knob"></span></button>
+        <div class="keep-live-text"><b>☁️ Keep live when PC is off</b>
+        <p id="keepLiveNote" class="note">OFF — live runs from this window. Closing the window / PC off stops the live.</p></div>
+        <span id="keepLiveState" class="keep-state">OFF</span>
+      </div>
+      <div class="sched-card">
+        <div class="seg" role="tablist" aria-label="When to go live">
+          <label class="seg-opt"><input type="radio" name="keepMode" value="now" checked><span>▶️ Go live now</span></label>
+          <label class="seg-opt"><input type="radio" name="keepMode" value="schedule"><span>🗓️ Schedule</span></label>
+        </div>
+        <div class="hidden sched-body" id="keepSchedRow">
+          <div class="sched-title">🗓️ Schedule live</div>
+          <div class="chips" data-chips="keep">
+            <button type="button" class="chip" data-preset="1h">In 1 hour</button>
+            <button type="button" class="chip" data-preset="tonight">Tonight 8:00 PM</button>
+            <button type="button" class="chip" data-preset="tomorrow">Tomorrow 9:00 AM</button>
+          </div>
+          <div class="sched-fields">
+            <label class="field"><span>Date</span><input id="keepDate" type="date"></label>
+            <label class="field"><span>Time</span><input id="keepTime" type="time"></label>
+          </div>
+          <div class="sched-summary" id="keepSchedSummary">Pick a time — live starts by itself, PC can stay off.</div>
+        </div>
+      </div>
+      <div id="keepSchedList"></div>
+      <div id="keepLiveBox" class="keep-box hidden">
+        <p id="keepLiveStatus" class="note"></p>
+        <p id="keepLiveCode" class="note"></p>
+        <button id="keepLiveStopBtn" class="btn danger" type="button">■ Stop server live</button>
+      </div>
+      <button id="liveBtn" class="btn live-btn">🔴 LIVE</button>
+      <p id="liveErr" class="err hidden"></p>
+      <p class="note">Stream keys stay in this tab only — never saved, never sent anywhere except the live server while you are live.</p>
+      <div class="row">
+        <button id="ytViewers" class="btn">👁️ YouTube Studio</button>
+        <button id="fbViewers" class="btn">👁️ FB Live Producer</button>
+      </div>
+      <p class="note">Viewer count shows in YouTube Studio / Facebook Live Producer while live.</p>
+    </div>
+    <div class="panel" data-tab="thumb">
+      <h2>🖼️ Thumbnail <span class="opt" id="thumbSize">(1280×720)</span></h2>
+      <canvas id="thumbPreview" width="1280" height="720"></canvas>
+      <div class="row">
+        <button id="thumbAddBtn" class="btn primary">🖼️ Add thumbnail image</button>
+        <button id="thumbChangeBtn" class="btn hidden">🔄 Change image</button>
+        <button id="thumbDeleteBtn" class="btn danger hidden">🗑️ Delete thumbnail</button>
+        <input id="thumbFile" type="file" accept="image/*" hidden>
+      </div>
+      <p id="thumbState" class="note">No thumbnail image yet.</p>
+      <div class="row"><input id="thumbTitle" type="text" placeholder="Thumbnail big text" maxlength="70"></div>
+      <div class="row">
+        <button id="thumbCaptureBtn" class="btn">📸 Capture frame</button>
+        <button id="thumbDlBtn" class="btn primary">⬇️ HD Download</button>
+      </div>
+      <button id="waitingBtn" class="btn" style="width:100%;margin-top:8px">⏳ Show in live (waiting screen): Off</button>
+      <a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:8px" href="https://studio.youtube.com/" target="_blank" rel="noopener">▶️ Open YouTube Studio — set thumbnail</a>
+      <p id="thumbNote" class="note">No setup needed: turn ON waiting screen — viewers see this image before the video starts. For YouTube thumbnail: HD Download, then Edit → Thumbnail → Upload. Waiting screen works in browser live; server live uses HD Download.</p>
+      <button id="ytConnectBtn" class="btn primary" style="width:100%;margin-top:8px">🔗 Connect YouTube</button>
+      <p class="note">Connect your YouTube, allow, then set thumbnail + title directly — no setup.</p>
+      <div class="row"><select id="ytBroadcastSel" style="width:100%"><option value="">Connect first — your lives will appear here</option></select></div>
+      <div class="row"><input id="ytThumbVideo" type="text" placeholder="…or paste live video link / ID" autocomplete="off"></div>
+      <button id="ytThumbSendBtn" class="btn primary" style="width:100%;margin-top:8px">🖼️ Set thumbnail on YouTube</button>
+      <button id="ytTitleSendBtn" class="btn primary" style="width:100%;margin-top:8px">✏️ Set title + description on YouTube</button>
+      <p id="ytThumbNote" class="note">Login stays in this tab only — never saved.</p>
+      <details style="margin-top:8px"><summary class="note" style="cursor:pointer;font-size:12px">Advanced</summary>
+      <p class="note">Use your own Client ID instead (optional — leave empty to use ours). Note: while the app is in Testing, only added test users can connect until it is published.</p>
+      <div class="row"><input id="ytClientId" type="text" placeholder="Your own Google OAuth Client ID (optional)" autocomplete="off"></div>
+      <details style="margin-top:4px"><summary class="note" style="cursor:pointer">One-time setup — do these 6 steps once</summary>
+      <p class="note">Why? A stream key can only send video. YouTube lets a thumbnail be set only by the channel owner login — so this free setup connects your own YouTube once.<br><br>
+      <b>1.</b> Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud → New project</a>, name it <b>Forjami Live</b>, Create.<br>
+      <b>2.</b> Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a> → <b>Enable</b>.<br>
+      <b>3.</b> <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth consent screen</a> → External → app name Forjami Live → your Gmail → Save → <b>Test users: add your own Gmail</b>.<br>
+      <b>4.</b> <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> → Create credentials → <b>OAuth client ID</b> → <b>Web application</b>.<br>
+      <b>5.</b> Authorized JavaScript origins → Add URI → paste exactly:<br><b>https://forjamilive.bbroot.com</b> <button id="copyOriginBtn" class="btn" type="button">📋 Copy</button><br>
+      <b>6.</b> Create → copy the <b>Client ID</b> → paste it in the Advanced box above → <b>Connect YouTube</b> → pick your live → <b>Set thumbnail on YouTube</b>.<br>
+      Free, no card. Only needed if you want your own Client ID instead of ours.</p></details>
+      </details>
+      <p class="note">📘 <b>Facebook:</b> Live video → post details / Edit → add photo → HD image.</p>
+    </div>
+    <div class="panel" data-tab="more">
+      <div class="panel-head"><h2>🎞️ Playlist</h2>
+        <div>
+          <button id="addBtn" class="btn primary">➕ Add video</button>
+          <button id="clearBtn" class="btn danger">🗑️ Clear</button>
+        </div>
+      </div>
+      <input id="videoFile" type="file" accept="video/*" multiple hidden>
+      <ul id="playlist"></ul>
+      <p class="note">Use only your own video. Looping the same video again and again can cause reused-content / monetisation problems on YouTube.</p>
+    </div>
+
+    <div class="panel" data-tab="more">
+      <h2>✨ Logo &amp; ticker <span class="opt">(optional)</span></h2>
+      <div class="row">
+        <button id="logoBtn" class="btn">🖼️ Add logo</button>
+        <button id="logoRemove" class="btn danger hidden">🗑️ Remove</button>
+        <input id="logoFile" type="file" accept="image/*" hidden>
+        <select id="logoPos" aria-label="Logo position">
+          <option value="tr">Top right</option><option value="tl">Top left</option>
+          <option value="br">Bottom right</option><option value="bl">Bottom left</option>
+        </select>
+      </div>
+      <div class="row"><label>Logo size</label><input id="logoSize" type="range" min="40" max="320" value="140"></div>
+      <div class="row"><input id="tickerText" type="text" placeholder="Ticker text (optional)"></div>
+    </div>
+
+    <div class="panel" data-tab="server">
+      <h2>☁️ Server live <span class="opt">(net/PC off holeo cholbe)</span></h2>
+      <p class="note">Your own video only. Paste a public Google Drive link or direct MP4 link, or upload a small file (max 100 MB). The live server streams it — your internet/PC can go off. Runs until you stop it (24-hour safety cap). Free server budget is limited — long lives use it up.</p>
+      <div class="row"><input id="srvUrl" type="url" placeholder="Video link (Drive public / MP4)"></div>
+      <div class="row"><button id="srvFileBtn" class="btn">📁 Choose small video file</button><span id="srvFileName" class="status"></span>
+      <input id="srvFile" type="file" accept="video/*" hidden></div>
+      <div class="row"><label><input id="srvLoop" type="checkbox" checked> 🔁 Loop (repeat again and again)</label></div>
+      <div class="sched-card">
+        <div class="seg" role="tablist" aria-label="When to go live">
+          <label class="seg-opt"><input type="radio" name="srvMode" value="now" checked><span>▶️ Go live now</span></label>
+          <label class="seg-opt"><input type="radio" name="srvMode" value="schedule"><span>🗓️ Schedule</span></label>
+        </div>
+        <div class="hidden sched-body" id="srvSchedRow">
+          <div class="sched-title">🗓️ Schedule live</div>
+          <div class="chips" data-chips="srv">
+            <button type="button" class="chip" data-preset="1h">In 1 hour</button>
+            <button type="button" class="chip" data-preset="tonight">Tonight 8:00 PM</button>
+            <button type="button" class="chip" data-preset="tomorrow">Tomorrow 9:00 AM</button>
+          </div>
+          <div class="sched-fields">
+            <label class="field"><span>Date</span><input id="srvDate" type="date"></label>
+            <label class="field"><span>Time</span><input id="srvTime" type="time"></label>
+          </div>
+          <div class="sched-summary" id="srvSchedSummary">Pick a time — live starts by itself, PC can stay off.</div>
+        </div>
+      </div>
+      <div id="srvList"></div>
+      <p class="note hidden" id="srvSchedNote">⚠️ Scheduled live: your stream keys are held in server memory until it starts, then erased after live. If the free server restarts, the schedule is lost — check status with your code before start time.</p>
+      <button id="srvStartBtn" class="btn live-btn">☁️ Start server live</button>
+      <button id="srvStopBtn" class="btn danger hidden">■ Stop / cancel</button>
+      <p id="srvCode" class="note"></p><p id="srvStatus" class="note"></p>
+      <p id="srvErr" class="err hidden"></p>
+      <div class="row"><input id="srvCodeInput" type="text" placeholder="Session code"><button id="srvCheckBtn" class="btn">Check status</button></div>
+      <p class="note">Uses the destination keys from the 🔴 Live tab (host + guest channels). Keys stay in server memory only. Uploaded file is temporary — deleted when live ends.</p>
+    </div>
+  </aside>
+</main>
+
+<footer style="text-align:center;padding:6px;font-size:12px"><a href="privacy.html" style="color:#ffb020">Privacy Policy</a> · <a href="terms.html" style="color:#ffb020">Terms</a></footer>
+<video id="player" playsinline crossorigin="anonymous" hidden></video>
+<script src="app.js?v=20261231-15"></script>
+</body>
+</html>
